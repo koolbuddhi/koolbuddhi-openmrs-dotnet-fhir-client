@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("BistecCare.Fhir.Providers")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+147815663376a2f9e2196b24b2bc55c36e13c775")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+720f2fcf4ee4519ccf272225262f46f0897d9abf")]
 [assembly: System.Reflection.AssemblyProductAttribute("BistecCare.Fhir.Providers")]
 [assembly: System.Reflection.AssemblyTitleAttribute("BistecCare.Fhir.Providers")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
