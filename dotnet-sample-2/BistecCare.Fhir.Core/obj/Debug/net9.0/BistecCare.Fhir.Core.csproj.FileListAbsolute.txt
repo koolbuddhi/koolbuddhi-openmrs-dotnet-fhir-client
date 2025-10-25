@@ -1,0 +1,12 @@
+C:\Dev\Exp\Claude-CLI\fhir-research\dotnet-sample-2\BistecCare.Fhir.Core\obj\Debug\net9.0\BistecCare.Fhir.Core.GeneratedMSBuildEditorConfig.editorconfig
+C:\Dev\Exp\Claude-CLI\fhir-research\dotnet-sample-2\BistecCare.Fhir.Core\obj\Debug\net9.0\BistecCare.Fhir.Core.AssemblyInfoInputs.cache
+C:\Dev\Exp\Claude-CLI\fhir-research\dotnet-sample-2\BistecCare.Fhir.Core\obj\Debug\net9.0\BistecCare.Fhir.Core.AssemblyInfo.cs
+C:\Dev\Exp\Claude-CLI\fhir-research\dotnet-sample-2\BistecCare.Fhir.Core\obj\Debug\net9.0\BistecCare.Fhir.Core.csproj.CoreCompileInputs.cache
+C:\Dev\Exp\Claude-CLI\fhir-research\dotnet-sample-2\BistecCare.Fhir.Core\obj\Debug\net9.0\BistecCare.Fhir.Core.csproj.AssemblyReference.cache
+C:\Dev\Exp\Claude-CLI\fhir-research\dotnet-sample-2\BistecCare.Fhir.Core\bin\Debug\net9.0\BistecCare.Fhir.Core.deps.json
+C:\Dev\Exp\Claude-CLI\fhir-research\dotnet-sample-2\BistecCare.Fhir.Core\bin\Debug\net9.0\BistecCare.Fhir.Core.dll
+C:\Dev\Exp\Claude-CLI\fhir-research\dotnet-sample-2\BistecCare.Fhir.Core\bin\Debug\net9.0\BistecCare.Fhir.Core.pdb
+C:\Dev\Exp\Claude-CLI\fhir-research\dotnet-sample-2\BistecCare.Fhir.Core\obj\Debug\net9.0\BistecCare.Fhir.Core.dll
+C:\Dev\Exp\Claude-CLI\fhir-research\dotnet-sample-2\BistecCare.Fhir.Core\obj\Debug\net9.0\refint\BistecCare.Fhir.Core.dll
+C:\Dev\Exp\Claude-CLI\fhir-research\dotnet-sample-2\BistecCare.Fhir.Core\obj\Debug\net9.0\BistecCare.Fhir.Core.pdb
+C:\Dev\Exp\Claude-CLI\fhir-research\dotnet-sample-2\BistecCare.Fhir.Core\obj\Debug\net9.0\ref\BistecCare.Fhir.Core.dll
