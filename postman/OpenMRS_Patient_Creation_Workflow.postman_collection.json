@@ -1,0 +1,865 @@
+{
+  "info": {
+    "name": "OpenMRS Patient Creation Workflow",
+    "description": "Complete workflow for creating patients in OpenMRS with all master data dependencies. This collection demonstrates:\n- Authentication\n- Fetching master data (identifier types, locations)\n- Generating patient identifiers via IDGen\n- Creating patients via REST API\n- Creating patients via FHIR API\n- Searching and retrieving patients\n- Polling atom feeds for real-time notifications",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "openmrs-fhir-research"
+  },
+  "item": [
+    {
+      "name": "1. Authentication",
+      "item": [
+        {
+          "name": "Get Session",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"User is authenticated\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.authenticated).to.eql(true);",
+                  "});",
+                  "",
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.sessionId) {",
+                  "    pm.environment.set(\"session_id\", jsonData.sessionId);",
+                  "    console.log(\"✅ Session ID saved: \" + jsonData.sessionId);",
+                  "}",
+                  "",
+                  "console.log(\"👤 Logged in as: \" + jsonData.user.display);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Basic {{auth_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/session",
+              "host": ["{{base_url}}"],
+              "path": ["session"]
+            },
+            "description": "Authenticate and get session ID. This verifies credentials and returns session information."
+          },
+          "response": []
+        }
+      ],
+      "description": "Authentication endpoints to verify credentials and obtain session tokens."
+    },
+    {
+      "name": "2. Master Data - Get Dependencies",
+      "item": [
+        {
+          "name": "Get Patient Identifier Types",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Identifier types found\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.results).to.be.an('array');",
+                  "    pm.expect(jsonData.results.length).to.be.above(0);",
+                  "});",
+                  "",
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.results && jsonData.results.length > 0) {",
+                  "    // Save the first identifier type (usually OpenMRS ID)",
+                  "    pm.environment.set(\"identifier_type_uuid\", jsonData.results[0].uuid);",
+                  "    pm.environment.set(\"identifier_type_name\", jsonData.results[0].name);",
+                  "    ",
+                  "    console.log(\"✅ Identifier Type UUID saved: \" + jsonData.results[0].uuid);",
+                  "    console.log(\"   Name: \" + jsonData.results[0].name);",
+                  "    console.log(\"   Description: \" + jsonData.results[0].description);",
+                  "    ",
+                  "    // List all available identifier types",
+                  "    console.log(\"\\n📋 All Available Identifier Types:\");",
+                  "    jsonData.results.forEach(function(type, index) {",
+                  "        console.log(\"   \" + (index + 1) + \". \" + type.name + \" (\" + type.uuid + \")\");",
+                  "    });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Basic {{auth_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/patientidentifiertype?v=full",
+              "host": ["{{base_url}}"],
+              "path": ["patientidentifiertype"],
+              "query": [
+                {
+                  "key": "v",
+                  "value": "full"
+                }
+              ]
+            },
+            "description": "Fetch all patient identifier types. The UUID from this response is required for patient creation."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Locations",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Locations found\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.results).to.be.an('array');",
+                  "    pm.expect(jsonData.results.length).to.be.above(0);",
+                  "});",
+                  "",
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.results && jsonData.results.length > 0) {",
+                  "    pm.environment.set(\"location_uuid\", jsonData.results[0].uuid);",
+                  "    pm.environment.set(\"location_name\", jsonData.results[0].name);",
+                  "    ",
+                  "    console.log(\"✅ Location UUID saved: \" + jsonData.results[0].uuid);",
+                  "    console.log(\"   Name: \" + jsonData.results[0].name);",
+                  "    ",
+                  "    // List all available locations",
+                  "    console.log(\"\\n📍 All Available Locations:\");",
+                  "    jsonData.results.forEach(function(loc, index) {",
+                  "        console.log(\"   \" + (index + 1) + \". \" + loc.name + \" (\" + loc.uuid + \")\");",
+                  "    });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Basic {{auth_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/location?v=default",
+              "host": ["{{base_url}}"],
+              "path": ["location"],
+              "query": [
+                {
+                  "key": "v",
+                  "value": "default"
+                }
+              ]
+            },
+            "description": "Fetch all locations. The location UUID is required for patient identifier."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Identifier Sources (IDGen)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Identifier sources found\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.results).to.be.an('array');",
+                  "    pm.expect(jsonData.results.length).to.be.above(0);",
+                  "});",
+                  "",
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.results && jsonData.results.length > 0) {",
+                  "    pm.environment.set(\"identifier_source_uuid\", jsonData.results[0].uuid);",
+                  "    pm.environment.set(\"identifier_source_name\", jsonData.results[0].name);",
+                  "    ",
+                  "    console.log(\"✅ Identifier Source UUID saved: \" + jsonData.results[0].uuid);",
+                  "    console.log(\"   Name: \" + jsonData.results[0].name);",
+                  "    ",
+                  "    // List all available sources",
+                  "    console.log(\"\\n🔢 All Available Identifier Sources:\");",
+                  "    jsonData.results.forEach(function(source, index) {",
+                  "        console.log(\"   \" + (index + 1) + \". \" + source.name + \" (\" + source.uuid + \")\");",
+                  "    });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Basic {{auth_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/idgen/identifiersource",
+              "host": ["{{base_url}}"],
+              "path": ["idgen", "identifiersource"]
+            },
+            "description": "Fetch all identifier sources from the IDGen module. This UUID is needed to generate patient identifiers."
+          },
+          "response": []
+        }
+      ],
+      "description": "Fetch all master data required for patient creation: identifier types, locations, and identifier sources."
+    },
+    {
+      "name": "3. Generate Identifier",
+      "item": [
+        {
+          "name": "Generate Patient Identifier",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Identifier generated\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.identifier).to.be.a('string');",
+                  "    pm.expect(jsonData.identifier.length).to.be.above(0);",
+                  "});",
+                  "",
+                  "var jsonData = pm.response.json();",
+                  "pm.environment.set(\"generated_identifier\", jsonData.identifier);",
+                  "console.log(\"✅ Generated Identifier: \" + jsonData.identifier);",
+                  "console.log(\"   This identifier will be used for patient creation.\");"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Basic {{auth_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"comment\": \"Generated for new patient via POSTMAN\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/idgen/identifiersource/{{identifier_source_uuid}}/identifier",
+              "host": ["{{base_url}}"],
+              "path": [
+                "idgen",
+                "identifiersource",
+                "{{identifier_source_uuid}}",
+                "identifier"
+              ]
+            },
+            "description": "Generate a unique patient identifier using the IDGen module. This identifier will be used when creating a new patient."
+          },
+          "response": []
+        }
+      ],
+      "description": "Generate a unique patient identifier using the IDGen module."
+    },
+    {
+      "name": "4. Patient Operations - REST API",
+      "item": [
+        {
+          "name": "Create Patient (REST)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201 Created\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Patient created successfully\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.uuid).to.be.a('string');",
+                  "    pm.expect(jsonData.person).to.be.an('object');",
+                  "    pm.expect(jsonData.identifiers).to.be.an('array');",
+                  "});",
+                  "",
+                  "var jsonData = pm.response.json();",
+                  "pm.environment.set(\"patient_uuid\", jsonData.uuid);",
+                  "pm.environment.set(\"patient_display\", jsonData.display);",
+                  "",
+                  "console.log(\"✅ Patient Created Successfully!\");",
+                  "console.log(\"   UUID: \" + jsonData.uuid);",
+                  "console.log(\"   Display: \" + jsonData.display);",
+                  "console.log(\"   Gender: \" + jsonData.person.gender);",
+                  "console.log(\"   Birth Date: \" + jsonData.person.birthdate);"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Check if identifier was generated",
+                  "if (!pm.environment.get(\"generated_identifier\")) {",
+                  "    console.log(\"⚠️ Warning: No identifier generated. Please run 'Generate Patient Identifier' first.\");",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Basic {{auth_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"person\": {\n    \"names\": [\n      {\n        \"givenName\": \"{{$randomFirstName}}\",\n        \"middleName\": \"{{$randomFirstName}}\",\n        \"familyName\": \"{{$randomLastName}}\"\n      }\n    ],\n    \"gender\": \"M\",\n    \"birthdate\": \"1990-01-15\",\n    \"addresses\": [\n      {\n        \"address1\": \"{{$randomStreetAddress}}\",\n        \"cityVillage\": \"{{$randomCity}}\",\n        \"stateProvince\": \"MA\",\n        \"country\": \"USA\",\n        \"postalCode\": \"02101\"\n      }\n    ]\n  },\n  \"identifiers\": [\n    {\n      \"identifier\": \"{{generated_identifier}}\",\n      \"identifierType\": \"{{identifier_type_uuid}}\",\n      \"location\": \"{{location_uuid}}\",\n      \"preferred\": true\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/patient",
+              "host": ["{{base_url}}"],
+              "path": ["patient"]
+            },
+            "description": "Create a new patient using the REST API. Uses Postman dynamic variables for random names and addresses."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Patient by UUID (REST)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Patient data retrieved\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.uuid).to.eql(pm.environment.get(\"patient_uuid\"));",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Basic {{auth_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/patient/{{patient_uuid}}?v=full",
+              "host": ["{{base_url}}"],
+              "path": ["patient", "{{patient_uuid}}"],
+              "query": [
+                {
+                  "key": "v",
+                  "value": "full"
+                }
+              ]
+            },
+            "description": "Retrieve a specific patient by UUID using the REST API with full representation."
+          },
+          "response": []
+        },
+        {
+          "name": "Search Patients by Name (REST)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Search results returned\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.results).to.be.an('array');",
+                  "});",
+                  "",
+                  "var jsonData = pm.response.json();",
+                  "console.log(\"🔍 Found \" + jsonData.results.length + \" patient(s)\");",
+                  "jsonData.results.forEach(function(patient, index) {",
+                  "    console.log(\"   \" + (index + 1) + \". \" + patient.display);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Basic {{auth_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/patient?q=John&v=default",
+              "host": ["{{base_url}}"],
+              "path": ["patient"],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "John",
+                  "description": "Search term - change this to search for different names"
+                },
+                {
+                  "key": "v",
+                  "value": "default"
+                }
+              ]
+            },
+            "description": "Search for patients by name using the REST API."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Patient (REST)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "console.log(\"✅ Patient updated successfully\");"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Basic {{auth_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"person\": {\n    \"birthdate\": \"1990-02-15\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/patient/{{patient_uuid}}",
+              "host": ["{{base_url}}"],
+              "path": ["patient", "{{patient_uuid}}"]
+            },
+            "description": "Update an existing patient's information using the REST API."
+          },
+          "response": []
+        }
+      ],
+      "description": "Patient CRUD operations using the OpenMRS REST API (v1)."
+    },
+    {
+      "name": "5. Patient Operations - FHIR API",
+      "item": [
+        {
+          "name": "Create Patient (FHIR)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201 Created\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"FHIR Patient created successfully\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.resourceType).to.eql(\"Patient\");",
+                  "    pm.expect(jsonData.id).to.be.a('string');",
+                  "});",
+                  "",
+                  "var jsonData = pm.response.json();",
+                  "pm.environment.set(\"fhir_patient_id\", jsonData.id);",
+                  "",
+                  "console.log(\"✅ FHIR Patient Created Successfully!\");",
+                  "console.log(\"   ID: \" + jsonData.id);",
+                  "console.log(\"   Name: \" + jsonData.name[0].given.join(' ') + \" \" + jsonData.name[0].family);",
+                  "console.log(\"   Gender: \" + jsonData.gender);",
+                  "console.log(\"   Birth Date: \" + jsonData.birthDate);"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Note: For FHIR, we need to generate a new identifier",
+                  "if (!pm.environment.get(\"generated_identifier\")) {",
+                  "    console.log(\"⚠️ Warning: No identifier generated. Please run 'Generate Patient Identifier' first.\");",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Basic {{auth_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/fhir+json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resourceType\": \"Patient\",\n  \"identifier\": [\n    {\n      \"use\": \"official\",\n      \"system\": \"urn:uuid:{{identifier_type_uuid}}\",\n      \"value\": \"{{generated_identifier}}\"\n    }\n  ],\n  \"active\": true,\n  \"name\": [\n    {\n      \"use\": \"official\",\n      \"family\": \"{{$randomLastName}}\",\n      \"given\": [\"{{$randomFirstName}}\", \"{{$randomFirstName}}\"]\n    }\n  ],\n  \"telecom\": [\n    {\n      \"system\": \"phone\",\n      \"value\": \"+1-617-555-1234\",\n      \"use\": \"home\"\n    }\n  ],\n  \"gender\": \"male\",\n  \"birthDate\": \"1990-01-15\",\n  \"address\": [\n    {\n      \"use\": \"home\",\n      \"line\": [\"{{$randomStreetAddress}}\"],\n      \"city\": \"{{$randomCity}}\",\n      \"state\": \"MA\",\n      \"postalCode\": \"02101\",\n      \"country\": \"USA\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{fhir_base_url}}/Patient",
+              "host": ["{{fhir_base_url}}"],
+              "path": ["Patient"]
+            },
+            "description": "Create a new patient using the FHIR R4 API. Note the identifier.system uses urn:uuid: prefix."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Patient by ID (FHIR)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"FHIR Patient retrieved\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.resourceType).to.eql(\"Patient\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Basic {{auth_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/fhir+json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{fhir_base_url}}/Patient/{{patient_uuid}}",
+              "host": ["{{fhir_base_url}}"],
+              "path": ["Patient", "{{patient_uuid}}"]
+            },
+            "description": "Retrieve a specific patient by ID using the FHIR API."
+          },
+          "response": []
+        },
+        {
+          "name": "Search Patients by Name (FHIR)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"FHIR Bundle returned\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.resourceType).to.eql(\"Bundle\");",
+                  "    pm.expect(jsonData.type).to.eql(\"searchset\");",
+                  "});",
+                  "",
+                  "var jsonData = pm.response.json();",
+                  "console.log(\"🔍 Found \" + jsonData.total + \" patient(s)\");",
+                  "if (jsonData.entry) {",
+                  "    jsonData.entry.forEach(function(entry, index) {",
+                  "        var patient = entry.resource;",
+                  "        var name = patient.name[0].given.join(' ') + \" \" + patient.name[0].family;",
+                  "        console.log(\"   \" + (index + 1) + \". \" + name + \" (ID: \" + patient.id + \")\");",
+                  "    });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Basic {{auth_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/fhir+json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{fhir_base_url}}/Patient?name=John",
+              "host": ["{{fhir_base_url}}"],
+              "path": ["Patient"],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "John",
+                  "description": "Search by patient name"
+                }
+              ]
+            },
+            "description": "Search for patients by name using the FHIR API. Returns a FHIR Bundle."
+          },
+          "response": []
+        },
+        {
+          "name": "Search Patients by Identifier (FHIR)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "var jsonData = pm.response.json();",
+                  "console.log(\"🔍 Found \" + jsonData.total + \" patient(s) with identifier: \" + pm.environment.get(\"generated_identifier\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Basic {{auth_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/fhir+json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{fhir_base_url}}/Patient?identifier={{generated_identifier}}",
+              "host": ["{{fhir_base_url}}"],
+              "path": ["Patient"],
+              "query": [
+                {
+                  "key": "identifier",
+                  "value": "{{generated_identifier}}",
+                  "description": "Search by patient identifier"
+                }
+              ]
+            },
+            "description": "Search for patients by identifier value using the FHIR API."
+          },
+          "response": []
+        },
+        {
+          "name": "Get FHIR Capability Statement",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"CapabilityStatement returned\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.resourceType).to.eql(\"CapabilityStatement\");",
+                  "});",
+                  "",
+                  "var jsonData = pm.response.json();",
+                  "console.log(\"📋 FHIR Server Capability Statement\");",
+                  "console.log(\"   FHIR Version: \" + jsonData.fhirVersion);",
+                  "console.log(\"   Format: \" + jsonData.format.join(', '));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/fhir+json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{fhir_base_url}}/metadata",
+              "host": ["{{fhir_base_url}}"],
+              "path": ["metadata"]
+            },
+            "description": "Get the FHIR Capability Statement which describes all supported operations, resources, and search parameters."
+          },
+          "response": []
+        }
+      ],
+      "description": "Patient CRUD operations using the OpenMRS FHIR R4 API."
+    },
+    {
+      "name": "6. Real-Time Notifications",
+      "item": [
+        {
+          "name": "Get Recent Patient Feed (Atom)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "console.log(\"📡 Atom Feed Retrieved\");",
+                  "console.log(\"   Check response body for patient events (XML format)\");",
+                  "console.log(\"   Look for entries with:\");",
+                  "console.log(\"   - <title>create:org.openmrs.Patient</title>\");",
+                  "console.log(\"   - <title>update:org.openmrs.Patient</title>\");"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Basic {{auth_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://{{server_host}}:{{server_port}}/openmrs/ws/atomfeed/patient/recent",
+              "protocol": "http",
+              "host": ["{{server_host}}"],
+              "port": "{{server_port}}",
+              "path": ["openmrs", "ws", "atomfeed", "patient", "recent"]
+            },
+            "description": "Poll the atom feed for recent patient events. This returns an XML feed with patient creation/update events."
+          },
+          "response": []
+        }
+      ],
+      "description": "Real-time notification endpoints for patient events using Atom feeds."
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ]
+}

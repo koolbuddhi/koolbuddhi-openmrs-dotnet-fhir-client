@@ -1,0 +1,176 @@
+# OpenMRS FHIR Patient Creation Test (PowerShell)
+
+$OpenMRSBaseUrl = "http://localhost:8080/openmrs/ws/fhir2/R4"
+$Username = "admin"
+$Password = "Admin123"
+
+# Create credentials
+$securePassword = ConvertTo-SecureString $Password -AsPlainText -Force
+$credential = New-Object System.Management.Automation.PSCredential($Username, $securePassword)
+
+Write-Host "`n============================================" -ForegroundColor Cyan
+Write-Host "OpenMRS FHIR Patient Creation Test" -ForegroundColor Cyan
+Write-Host "============================================`n" -ForegroundColor Cyan
+
+# Function to test patient creation
+function Test-PatientCreation {
+    param(
+        [hashtable]$Payload,
+        [string]$TestName
+    )
+
+    Write-Host "`n--------------------------------------------" -ForegroundColor Yellow
+    Write-Host "TEST: $TestName" -ForegroundColor Yellow
+    Write-Host "--------------------------------------------" -ForegroundColor Yellow
+
+    $url = "$OpenMRSBaseUrl/Patient"
+    $headers = @{
+        "Content-Type" = "application/fhir+json"
+        "Accept" = "application/fhir+json"
+    }
+
+    $jsonPayload = $Payload | ConvertTo-Json -Depth 10
+    Write-Host "`nPayload:" -ForegroundColor Gray
+    Write-Host $jsonPayload -ForegroundColor DarkGray
+
+    try {
+        $response = Invoke-RestMethod -Uri $url -Method Post -Body $jsonPayload -Headers $headers -Credential $credential -ErrorAction Stop
+
+        Write-Host "`n✅ SUCCESS: Patient created!" -ForegroundColor Green
+        Write-Host "Patient ID: $($response.id)" -ForegroundColor Green
+        return $true
+    }
+    catch {
+        $statusCode = $_.Exception.Response.StatusCode.value__
+        Write-Host "`n❌ FAILED: Status $statusCode" -ForegroundColor Red
+
+        if ($_.ErrorDetails.Message) {
+            $errorDetail = $_.ErrorDetails.Message | ConvertFrom-Json
+            Write-Host "Error: $($errorDetail.issue[0].diagnostics)" -ForegroundColor Red
+        }
+        return $false
+    }
+}
+
+# Generate unique ID
+$timestamp = Get-Date -Format "yyyyMMddHHmmss"
+
+# Test 1: Absolute Minimal
+Write-Host "`n🧪 Running Test 1: Absolute Minimal Patient..." -ForegroundColor Cyan
+$test1 = @{
+    resourceType = "Patient"
+    identifier = @(
+        @{
+            use = "official"
+            system = "http://test.org/patient-id"
+            value = "MIN-$timestamp-1"
+        }
+    )
+    name = @(
+        @{
+            family = "TestPatient"
+            given = @("Test")
+        }
+    )
+}
+
+$result1 = Test-PatientCreation -Payload $test1 -TestName "Absolute Minimal"
+
+# Test 2: With gender and birthdate
+Write-Host "`n🧪 Running Test 2: With Gender and BirthDate..." -ForegroundColor Cyan
+$test2 = @{
+    resourceType = "Patient"
+    identifier = @(
+        @{
+            use = "official"
+            system = "http://test.org/patient-id"
+            value = "PAT-$timestamp-2"
+        }
+    )
+    name = @(
+        @{
+            use = "official"
+            family = "Smith"
+            given = @("Jane")
+        }
+    )
+    gender = "female"
+    birthDate = "1985-06-20"
+}
+
+$result2 = Test-PatientCreation -Payload $test2 -TestName "With Gender and BirthDate"
+
+# Test 3: With MR identifier type
+Write-Host "`n🧪 Running Test 3: With MR Identifier Type..." -ForegroundColor Cyan
+$test3 = @{
+    resourceType = "Patient"
+    identifier = @(
+        @{
+            use = "official"
+            type = @{
+                coding = @(
+                    @{
+                        system = "http://terminology.hl7.org/CodeSystem/v2-0203"
+                        code = "MR"
+                        display = "Medical Record Number"
+                    }
+                )
+            }
+            system = "http://hospital.org/mrn"
+            value = "MRN-$timestamp-3"
+        }
+    )
+    name = @(
+        @{
+            use = "official"
+            family = "Doe"
+            given = @("John")
+        }
+    )
+    gender = "male"
+    birthDate = "1990-01-15"
+}
+
+$result3 = Test-PatientCreation -Payload $test3 -TestName "With MR Identifier Type"
+
+# Summary
+Write-Host "`n============================================" -ForegroundColor Cyan
+Write-Host "TEST SUMMARY" -ForegroundColor Cyan
+Write-Host "============================================" -ForegroundColor Cyan
+
+$tests = @(
+    @{ Name = "Absolute Minimal"; Result = $result1 }
+    @{ Name = "With Gender and BirthDate"; Result = $result2 }
+    @{ Name = "With MR Identifier Type"; Result = $result3 }
+)
+
+foreach ($test in $tests) {
+    $status = if ($test.Result) { "✅ PASS" } else { "❌ FAIL" }
+    $color = if ($test.Result) { "Green" } else { "Red" }
+    Write-Host "$status : $($test.Name)" -ForegroundColor $color
+}
+
+# Recommendations
+Write-Host "`n============================================" -ForegroundColor Cyan
+Write-Host "POSSIBLE ISSUES & SOLUTIONS" -ForegroundColor Cyan
+Write-Host "============================================" -ForegroundColor Cyan
+
+if (-not ($result1 -or $result2 -or $result3)) {
+    Write-Host "`n⚠️  All tests failed. Possible reasons:" -ForegroundColor Yellow
+    Write-Host ""
+    Write-Host "1. OpenMRS Identifier Type Not Configured" -ForegroundColor White
+    Write-Host "   → Solution: Login to OpenMRS admin and configure identifier types" -ForegroundColor Gray
+    Write-Host "   → Path: Administration > Manage Patient Identifier Types" -ForegroundColor Gray
+    Write-Host ""
+    Write-Host "2. Identifier System URL Mismatch" -ForegroundColor White
+    Write-Host "   → OpenMRS might expect a specific identifier system URL" -ForegroundColor Gray
+    Write-Host "   → Check existing patients to see what system they use" -ForegroundColor Gray
+    Write-Host ""
+    Write-Host "3. Required Fields Missing" -ForegroundColor White
+    Write-Host "   → Some OpenMRS instances require additional fields" -ForegroundColor Gray
+    Write-Host "   → Try adding: active=true, gender, birthDate" -ForegroundColor Gray
+}
+else {
+    Write-Host "`n✅ At least one test passed!" -ForegroundColor Green
+    Write-Host "Use the successful payload format for your integration." -ForegroundColor Green
+}

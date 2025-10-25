@@ -1,0 +1,12 @@
+C:\Dev\Exp\Claude-CLI\fhir-research\dotnet-sample\OpenMrs.Fhir.Client\obj\Debug\net8.0\OpenMrs.Fhir.Client.csproj.AssemblyReference.cache
+C:\Dev\Exp\Claude-CLI\fhir-research\dotnet-sample\OpenMrs.Fhir.Client\obj\Debug\net8.0\OpenMrs.Fhir.Client.GeneratedMSBuildEditorConfig.editorconfig
+C:\Dev\Exp\Claude-CLI\fhir-research\dotnet-sample\OpenMrs.Fhir.Client\obj\Debug\net8.0\OpenMrs.Fhir.Client.AssemblyInfoInputs.cache
+C:\Dev\Exp\Claude-CLI\fhir-research\dotnet-sample\OpenMrs.Fhir.Client\obj\Debug\net8.0\OpenMrs.Fhir.Client.AssemblyInfo.cs
+C:\Dev\Exp\Claude-CLI\fhir-research\dotnet-sample\OpenMrs.Fhir.Client\obj\Debug\net8.0\OpenMrs.Fhir.Client.csproj.CoreCompileInputs.cache
+C:\Dev\Exp\Claude-CLI\fhir-research\dotnet-sample\OpenMrs.Fhir.Client\bin\Debug\net8.0\OpenMrs.Fhir.Client.deps.json
+C:\Dev\Exp\Claude-CLI\fhir-research\dotnet-sample\OpenMrs.Fhir.Client\bin\Debug\net8.0\OpenMrs.Fhir.Client.dll
+C:\Dev\Exp\Claude-CLI\fhir-research\dotnet-sample\OpenMrs.Fhir.Client\bin\Debug\net8.0\OpenMrs.Fhir.Client.pdb
+C:\Dev\Exp\Claude-CLI\fhir-research\dotnet-sample\OpenMrs.Fhir.Client\obj\Debug\net8.0\OpenMrs.Fhir.Client.dll
+C:\Dev\Exp\Claude-CLI\fhir-research\dotnet-sample\OpenMrs.Fhir.Client\obj\Debug\net8.0\refint\OpenMrs.Fhir.Client.dll
+C:\Dev\Exp\Claude-CLI\fhir-research\dotnet-sample\OpenMrs.Fhir.Client\obj\Debug\net8.0\OpenMrs.Fhir.Client.pdb
+C:\Dev\Exp\Claude-CLI\fhir-research\dotnet-sample\OpenMrs.Fhir.Client\obj\Debug\net8.0\ref\OpenMrs.Fhir.Client.dll

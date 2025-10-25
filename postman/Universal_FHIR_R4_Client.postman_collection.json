@@ -1,0 +1,762 @@
+{
+  "info": {
+    "name": "Universal FHIR R4 Client - Multi-Server Testing",
+    "description": "Universal FHIR R4 collection that works with ANY FHIR-compliant server. Tests core FHIR operations across multiple servers:\n\n✅ HAPI FHIR Server\n✅ OpenMRS FHIR\n✅ Azure FHIR Service\n✅ Public FHIR Test Servers\n✅ Your custom FHIR server\n\nThis collection uses ONLY standard FHIR R4 endpoints - no vendor-specific APIs.\n\n**Key Features:**\n- Client-side identifier generation (no server dependencies)\n- Capability discovery\n- Graceful error handling\n- Multi-server environment support\n- Compatibility testing",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "universal-fhir-client"
+  },
+  "item": [
+    {
+      "name": "1. Server Discovery & Capabilities",
+      "item": [
+        {
+          "name": "Get CapabilityStatement",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response is CapabilityStatement\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.resourceType).to.eql(\"CapabilityStatement\");",
+                  "});",
+                  "",
+                  "var capabilities = pm.response.json();",
+                  "",
+                  "// Extract server information",
+                  "console.log(\"\\n=== FHIR Server Capabilities ===\");",
+                  "console.log(\"Server Name: \" + (capabilities.software?.name || \"Unknown\"));",
+                  "console.log(\"FHIR Version: \" + capabilities.fhirVersion);",
+                  "console.log(\"Formats: \" + (capabilities.format || []).join(\", \"));",
+                  "",
+                  "// Check Patient resource capabilities",
+                  "if (capabilities.rest && capabilities.rest.length > 0) {",
+                  "    var patientResource = capabilities.rest[0].resource?.find(r => r.type === \"Patient\");",
+                  "    ",
+                  "    if (patientResource) {",
+                  "        console.log(\"\\n=== Patient Resource Support ===\");",
+                  "        ",
+                  "        var interactions = patientResource.interaction?.map(i => i.code) || [];",
+                  "        console.log(\"Supported interactions: \" + interactions.join(\", \"));",
+                  "        ",
+                  "        pm.environment.set(\"supports_patient_create\", interactions.includes(\"create\"));",
+                  "        pm.environment.set(\"supports_patient_update\", interactions.includes(\"update\"));",
+                  "        pm.environment.set(\"supports_patient_delete\", interactions.includes(\"delete\"));",
+                  "        pm.environment.set(\"supports_patient_search\", interactions.includes(\"search-type\"));",
+                  "        ",
+                  "        console.log(\"  ✓ Create: \" + (interactions.includes(\"create\") ? \"YES\" : \"NO\"));",
+                  "        console.log(\"  ✓ Update: \" + (interactions.includes(\"update\") ? \"YES\" : \"NO\"));",
+                  "        console.log(\"  ✓ Delete: \" + (interactions.includes(\"delete\") ? \"YES\" : \"NO\"));",
+                  "        console.log(\"  ✓ Search: \" + (interactions.includes(\"search-type\") ? \"YES\" : \"NO\"));",
+                  "        ",
+                  "        // Check search parameters",
+                  "        if (patientResource.searchParam) {",
+                  "            console.log(\"\\n=== Supported Search Parameters ===\");",
+                  "            patientResource.searchParam.forEach(sp => {",
+                  "                console.log(\"  • \" + sp.name + \" (\" + sp.type + \")\");",
+                  "            });",
+                  "            ",
+                  "            var searchParams = patientResource.searchParam.map(sp => sp.name);",
+                  "            pm.environment.set(\"supported_search_params\", JSON.stringify(searchParams));",
+                  "        }",
+                  "        ",
+                  "        // Check conditional operations",
+                  "        pm.environment.set(\"supports_conditional_create\", patientResource.conditionalCreate || false);",
+                  "        console.log(\"\\n=== Advanced Features ===\");",
+                  "        console.log(\"  ✓ Conditional Create: \" + (patientResource.conditionalCreate ? \"YES\" : \"NO\"));",
+                  "        console.log(\"  ✓ Conditional Update: \" + (patientResource.conditionalUpdate ? \"YES\" : \"NO\"));",
+                  "    } else {",
+                  "        console.log(\"⚠️ Patient resource not supported by this server\");",
+                  "    }",
+                  "}",
+                  "",
+                  "// Check for Subscription support",
+                  "if (capabilities.rest && capabilities.rest.length > 0) {",
+                  "    var subscriptionResource = capabilities.rest[0].resource?.find(r => r.type === \"Subscription\");",
+                  "    pm.environment.set(\"supports_subscriptions\", !!subscriptionResource);",
+                  "    console.log(\"  ✓ Subscriptions: \" + (subscriptionResource ? \"YES\" : \"NO\"));",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/fhir+json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{fhir_base_url}}/metadata",
+              "host": ["{{fhir_base_url}}"],
+              "path": ["metadata"]
+            },
+            "description": "Retrieves the CapabilityStatement which describes what the FHIR server supports. This is the FIRST request you should make to any FHIR server."
+          },
+          "response": []
+        }
+      ],
+      "description": "Discover what the FHIR server supports using the standard CapabilityStatement endpoint."
+    },
+    {
+      "name": "2. Patient - Read & Search",
+      "item": [
+        {
+          "name": "Search All Patients (Basic)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response is a Bundle\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.resourceType).to.eql(\"Bundle\");",
+                  "    pm.expect(jsonData.type).to.eql(\"searchset\");",
+                  "});",
+                  "",
+                  "var bundle = pm.response.json();",
+                  "console.log(\"\\n=== Search Results ===\");",
+                  "console.log(\"Total patients found: \" + (bundle.total || bundle.entry?.length || 0));",
+                  "",
+                  "if (bundle.entry && bundle.entry.length > 0) {",
+                  "    console.log(\"\\nFirst 5 patients:\");",
+                  "    bundle.entry.slice(0, 5).forEach((entry, index) => {",
+                  "        var patient = entry.resource;",
+                  "        var name = patient.name?.[0];",
+                  "        var fullName = name ? `${name.given?.join(' ') || ''} ${name.family || ''}` : 'Unknown';",
+                  "        console.log(`  ${index + 1}. ${fullName} (ID: ${patient.id})`);",
+                  "    });",
+                  "    ",
+                  "    // Save first patient ID for later tests",
+                  "    pm.environment.set(\"existing_patient_id\", bundle.entry[0].resource.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/fhir+json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{fhir_base_url}}/Patient?_count=10",
+              "host": ["{{fhir_base_url}}"],
+              "path": ["Patient"],
+              "query": [
+                {
+                  "key": "_count",
+                  "value": "10",
+                  "description": "Limit results to 10"
+                }
+              ]
+            },
+            "description": "Search for patients with pagination. Works on all FHIR servers."
+          },
+          "response": []
+        },
+        {
+          "name": "Search Patient by Name",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "var bundle = pm.response.json();",
+                  "console.log(\"Found \" + (bundle.total || bundle.entry?.length || 0) + \" patient(s) matching search\");"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/fhir+json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{fhir_base_url}}/Patient?name=Smith",
+              "host": ["{{fhir_base_url}}"],
+              "path": ["Patient"],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "Smith",
+                  "description": "Search by name (given or family)"
+                }
+              ]
+            },
+            "description": "Search patients by name. Supported by 95% of FHIR servers."
+          },
+          "response": []
+        },
+        {
+          "name": "Read Patient by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response is a Patient\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.resourceType).to.eql(\"Patient\");",
+                  "});",
+                  "",
+                  "var patient = pm.response.json();",
+                  "console.log(\"\\n=== Patient Details ===\");",
+                  "console.log(\"ID: \" + patient.id);",
+                  "if (patient.name && patient.name.length > 0) {",
+                  "    var name = patient.name[0];",
+                  "    console.log(\"Name: \" + (name.given?.join(' ') || '') + \" \" + (name.family || ''));",
+                  "}",
+                  "console.log(\"Gender: \" + (patient.gender || 'Unknown'));",
+                  "console.log(\"Birth Date: \" + (patient.birthDate || 'Unknown'));"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "if (!pm.environment.get(\"existing_patient_id\")) {",
+                  "    console.log(\"⚠️ No patient ID set. Run 'Search All Patients' first.\");",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/fhir+json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{fhir_base_url}}/Patient/{{existing_patient_id}}",
+              "host": ["{{fhir_base_url}}"],
+              "path": ["Patient", "{{existing_patient_id}}"]
+            },
+            "description": "Read a specific patient by ID. This operation is REQUIRED by all FHIR servers."
+          },
+          "response": []
+        }
+      ],
+      "description": "Standard FHIR read and search operations that work on any FHIR R4 server."
+    },
+    {
+      "name": "3. Patient - Create (Universal)",
+      "item": [
+        {
+          "name": "Create Patient (Client-Generated ID)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Generate a unique identifier client-side",
+                  "var uuid = require('uuid');",
+                  "var clientId = 'PAT-' + Date.now() + '-' + Math.floor(Math.random() * 10000);",
+                  "pm.environment.set(\"client_generated_id\", clientId);",
+                  "console.log(\"Generated client ID: \" + clientId);"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Patient created successfully\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "});",
+                  "",
+                  "pm.test(\"Response is a Patient resource\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.resourceType).to.eql(\"Patient\");",
+                  "});",
+                  "",
+                  "var patient = pm.response.json();",
+                  "pm.environment.set(\"created_patient_id\", patient.id);",
+                  "",
+                  "console.log(\"\\n✅ Patient Created Successfully!\");",
+                  "console.log(\"Server-assigned ID: \" + patient.id);",
+                  "console.log(\"Client identifier: \" + pm.environment.get(\"client_generated_id\"));",
+                  "",
+                  "if (patient.name && patient.name.length > 0) {",
+                  "    var name = patient.name[0];",
+                  "    console.log(\"Name: \" + (name.given?.join(' ') || '') + \" \" + (name.family || ''));",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/fhir+json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/fhir+json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resourceType\": \"Patient\",\n  \"identifier\": [\n    {\n      \"use\": \"official\",\n      \"system\": \"{{identifier_system}}\",\n      \"value\": \"{{client_generated_id}}\"\n    }\n  ],\n  \"active\": true,\n  \"name\": [\n    {\n      \"use\": \"official\",\n      \"family\": \"{{$randomLastName}}\",\n      \"given\": [\"{{$randomFirstName}}\", \"{{$randomFirstName}}\"]\n    }\n  ],\n  \"gender\": \"male\",\n  \"birthDate\": \"1990-01-15\",\n  \"telecom\": [\n    {\n      \"system\": \"phone\",\n      \"value\": \"+1-555-123-4567\",\n      \"use\": \"home\"\n    }\n  ],\n  \"address\": [\n    {\n      \"use\": \"home\",\n      \"line\": [\"{{$randomStreetAddress}}\"],\n      \"city\": \"{{$randomCity}}\",\n      \"state\": \"MA\",\n      \"postalCode\": \"02101\",\n      \"country\": \"USA\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{fhir_base_url}}/Patient",
+              "host": ["{{fhir_base_url}}"],
+              "path": ["Patient"]
+            },
+            "description": "Create a patient with a CLIENT-GENERATED identifier. This is the universal approach that doesn't depend on server-side ID generation.\n\n**Key Features:**\n- No dependency on server ID generation\n- Works offline (can queue requests)\n- Identifier generated in pre-request script\n- Uses your organization's identifier system"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Patient (Minimal - Server Assigns ID)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Patient created successfully\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "});",
+                  "",
+                  "var patient = pm.response.json();",
+                  "console.log(\"\\n✅ Patient Created with Server-Assigned ID\");",
+                  "console.log(\"ID: \" + patient.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/fhir+json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/fhir+json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resourceType\": \"Patient\",\n  \"name\": [\n    {\n      \"family\": \"{{$randomLastName}}\",\n      \"given\": [\"{{$randomFirstName}}\"]\n    }\n  ],\n  \"gender\": \"female\",\n  \"birthDate\": \"1985-06-20\"\n}"
+            },
+            "url": {
+              "raw": "{{fhir_base_url}}/Patient",
+              "host": ["{{fhir_base_url}}"],
+              "path": ["Patient"]
+            },
+            "description": "Create a minimal patient and let the server assign the identifier. This is the simplest approach but requires online connectivity and you won't know the ID before creation."
+          },
+          "response": []
+        }
+      ],
+      "description": "Universal patient creation strategies that work across different FHIR servers."
+    },
+    {
+      "name": "4. Patient - Update & Delete",
+      "item": [
+        {
+          "name": "Update Patient",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "if (!pm.environment.get(\"created_patient_id\")) {",
+                  "    console.log(\"⚠️ No patient to update. Create a patient first.\");",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Patient updated successfully\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "});",
+                  "",
+                  "console.log(\"✅ Patient updated successfully\");"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/fhir+json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/fhir+json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resourceType\": \"Patient\",\n  \"id\": \"{{created_patient_id}}\",\n  \"identifier\": [\n    {\n      \"use\": \"official\",\n      \"system\": \"{{identifier_system}}\",\n      \"value\": \"{{client_generated_id}}\"\n    }\n  ],\n  \"name\": [\n    {\n      \"use\": \"official\",\n      \"family\": \"UpdatedLastName\",\n      \"given\": [\"UpdatedFirstName\"]\n    }\n  ],\n  \"gender\": \"male\",\n  \"birthDate\": \"1990-02-15\",\n  \"active\": true\n}"
+            },
+            "url": {
+              "raw": "{{fhir_base_url}}/Patient/{{created_patient_id}}",
+              "host": ["{{fhir_base_url}}"],
+              "path": ["Patient", "{{created_patient_id}}"]
+            },
+            "description": "Update an existing patient. Note: This is a full replace operation (PUT). The entire resource must be sent."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Patient",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Patient deleted successfully\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+                  "});",
+                  "",
+                  "console.log(\"✅ Patient deleted successfully\");"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/fhir+json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{fhir_base_url}}/Patient/{{created_patient_id}}",
+              "host": ["{{fhir_base_url}}"],
+              "path": ["Patient", "{{created_patient_id}}"]
+            },
+            "description": "Delete a patient. **WARNING**: Not all FHIR servers support delete operations. Check CapabilityStatement first."
+          },
+          "response": []
+        }
+      ],
+      "description": "Update and delete operations. **Note**: Not all servers support these operations."
+    },
+    {
+      "name": "5. Advanced - Conditional Operations",
+      "item": [
+        {
+          "name": "Conditional Create (If-None-Exist)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Generate unique identifier for conditional create test",
+                  "var testId = 'CONDITIONAL-' + Date.now();",
+                  "pm.environment.set(\"conditional_test_id\", testId);",
+                  "console.log(\"Testing conditional create with ID: \" + testId);"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Request succeeded\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "});",
+                  "",
+                  "var patient = pm.response.json();",
+                  "console.log(\"\\n✅ Conditional Create Result:\");",
+                  "console.log(\"Patient ID: \" + patient.id);",
+                  "console.log(\"This patient will NOT be duplicated if you run this request again.\");"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/fhir+json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/fhir+json",
+                "type": "text"
+              },
+              {
+                "key": "If-None-Exist",
+                "value": "identifier={{identifier_system}}|{{conditional_test_id}}",
+                "type": "text",
+                "description": "FHIR conditional create header"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resourceType\": \"Patient\",\n  \"identifier\": [\n    {\n      \"system\": \"{{identifier_system}}\",\n      \"value\": \"{{conditional_test_id}}\"\n    }\n  ],\n  \"name\": [\n    {\n      \"family\": \"ConditionalTest\",\n      \"given\": [\"Patient\"]\n    }\n  ],\n  \"gender\": \"other\"\n}"
+            },
+            "url": {
+              "raw": "{{fhir_base_url}}/Patient",
+              "host": ["{{fhir_base_url}}"],
+              "path": ["Patient"]
+            },
+            "description": "Conditional create using If-None-Exist header. This prevents duplicate patients.\n\n**How it works:**\n1. Server searches for existing patient with same identifier\n2. If found: Returns existing patient (200 OK)\n3. If not found: Creates new patient (201 Created)\n\n**Support:** ~70% of FHIR servers support this."
+          },
+          "response": []
+        },
+        {
+          "name": "Search with _lastUpdated (Polling Pattern)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Set last poll time to 1 hour ago for testing",
+                  "var oneHourAgo = new Date(Date.now() - 3600000);",
+                  "var iso = oneHourAgo.toISOString();",
+                  "pm.environment.set(\"last_poll_time\", iso);",
+                  "console.log(\"Searching for patients updated since: \" + iso);"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "var bundle = pm.response.json();",
+                  "var count = bundle.total || bundle.entry?.length || 0;",
+                  "",
+                  "console.log(\"\\n=== Polling Results ===\");",
+                  "console.log(\"Found \" + count + \" patient(s) updated since last poll\");",
+                  "",
+                  "if (bundle.entry && bundle.entry.length > 0) {",
+                  "    console.log(\"\\nUpdated patients:\");",
+                  "    bundle.entry.forEach((entry, index) => {",
+                  "        var patient = entry.resource;",
+                  "        var updated = patient.meta?.lastUpdated || 'Unknown';",
+                  "        console.log(`  ${index + 1}. Patient ${patient.id} (updated: ${updated})`);",
+                  "    });",
+                  "}",
+                  "",
+                  "// Update last poll time for next request",
+                  "pm.environment.set(\"last_poll_time\", new Date().toISOString());"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/fhir+json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{fhir_base_url}}/Patient?_lastUpdated=gt{{last_poll_time}}&_sort=_lastUpdated",
+              "host": ["{{fhir_base_url}}"],
+              "path": ["Patient"],
+              "query": [
+                {
+                  "key": "_lastUpdated",
+                  "value": "gt{{last_poll_time}}",
+                  "description": "Patients updated after this time"
+                },
+                {
+                  "key": "_sort",
+                  "value": "_lastUpdated",
+                  "description": "Sort by update time"
+                }
+              ]
+            },
+            "description": "Universal polling pattern using _lastUpdated search parameter. This works on ~90% of FHIR servers.\n\n**Use Case:** Real-time synchronization when subscriptions aren't supported.\n\n**How to use:**\n1. Run this request periodically (e.g., every 30 seconds)\n2. Process new/updated patients\n3. Update last_poll_time\n4. Repeat"
+          },
+          "response": []
+        }
+      ],
+      "description": "Advanced FHIR operations. Check CapabilityStatement first to see if supported."
+    },
+    {
+      "name": "6. Compatibility Testing",
+      "item": [
+        {
+          "name": "Test Patient Create Support",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 405) {",
+                  "    console.log(\"❌ Server does NOT support patient creation (Method Not Allowed)\");",
+                  "    console.log(\"   This is likely a READ-ONLY FHIR server.\");",
+                  "} else if (pm.response.code === 403) {",
+                  "    console.log(\"❌ Server DOES support creation but you lack permissions\");",
+                  "    console.log(\"   Check your authentication credentials and scopes.\");",
+                  "} else if (pm.response.code === 201 || pm.response.code === 200) {",
+                  "    console.log(\"✅ Server SUPPORTS patient creation\");",
+                  "    var patient = pm.response.json();",
+                  "    pm.environment.set(\"test_patient_id\", patient.id);",
+                  "} else {",
+                  "    console.log(\"⚠️ Unexpected response: \" + pm.response.code);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/fhir+json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resourceType\": \"Patient\",\n  \"name\": [{\"family\": \"TestPatient\", \"given\": [\"Compatibility\"]}]\n}"
+            },
+            "url": {
+              "raw": "{{fhir_base_url}}/Patient",
+              "host": ["{{fhir_base_url}}"],
+              "path": ["Patient"]
+            },
+            "description": "Test if the server supports patient creation. This will help you understand server limitations."
+          },
+          "response": []
+        },
+        {
+          "name": "Cleanup - Delete Test Patient",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 405 || pm.response.code === 501) {",
+                  "    console.log(\"❌ Server does NOT support DELETE operations\");",
+                  "} else if (pm.response.code === 204 || pm.response.code === 200) {",
+                  "    console.log(\"✅ Test patient deleted successfully\");",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{fhir_base_url}}/Patient/{{test_patient_id}}",
+              "host": ["{{fhir_base_url}}"],
+              "path": ["Patient", "{{test_patient_id}}"]
+            },
+            "description": "Clean up test data. Run this after compatibility testing."
+          },
+          "response": []
+        }
+      ],
+      "description": "Tests to determine what the FHIR server supports. Run these to understand server limitations."
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Global pre-request script - runs before every request",
+          "",
+          "// Validate that fhir_base_url is set",
+          "if (!pm.environment.get(\"fhir_base_url\")) {",
+          "    console.log(\"⚠️ WARNING: fhir_base_url not set!\");",
+          "    console.log(\"   Please select an environment or set the fhir_base_url variable.\");",
+          "}"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Global test script - runs after every request",
+          "",
+          "// Log rate limit headers if present",
+          "var rateLimitRemaining = pm.response.headers.get(\"X-RateLimit-Remaining\");",
+          "if (rateLimitRemaining) {",
+          "    console.log(\"⏱️ Rate limit remaining: \" + rateLimitRemaining);",
+          "}"
+        ]
+      }
+    }
+  ]
+}

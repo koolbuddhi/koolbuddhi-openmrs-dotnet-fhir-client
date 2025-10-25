@@ -1,0 +1,144 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="9c2917bb-994c-4d05-9505-e70314db391c" name="BuddhimaWickramasing@BISTECNB146 2025-10-24 11:18:54" runUser="AzureAD\BuddhimaWickramasing" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2025-10-24T11:18:54.5990730+05:30" queuing="2025-10-24T11:18:54.5990734+05:30" start="2025-10-24T11:18:52.8765605+05:30" finish="2025-10-24T11:18:54.6148042+05:30" />
+  <TestSettings name="default" id="c5bb47d1-1c5d-480c-b991-770b39a7e0ae">
+    <Deployment runDeploymentRoot="BuddhimaWickramasing_BISTECNB146_2025-10-24_11_18_54" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="e695aae6-0394-41eb-a2c7-37a47512c165" testId="6f116ac8-c46a-bd32-bd62-b434d8175c3d" testName="OpenMrs.Fhir.Tests.PatientCrudTests.ReadPatientById_ReturnsExpectedFields" computerName="BISTECNB146" duration="00:00:00.7742780" startTime="2025-10-24T11:18:54.1970331+05:30" endTime="2025-10-24T11:18:54.1970335+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="e695aae6-0394-41eb-a2c7-37a47512c165">
+      <Output>
+        <ErrorInfo>
+          <Message>Hl7.Fhir.Rest.FhirOperationException : Operation was unsuccessful because of a client error (UnprocessableEntity). OperationOutcome: &lt;div xmlns="http://www.w3.org/1999/xhtml"&gt;&lt;h1&gt;Operation Outcome&lt;/h1&gt;&lt;table border="0"&gt;&lt;tr&gt;&lt;td style="font-weight: bold;"&gt;ERROR&lt;/td&gt;&lt;td&gt;[]&lt;/td&gt;&lt;td&gt;&lt;pre&gt;'Patient#null' failed to validate with reason: Identifier 17612849343854 is not appropriate for validation scheme Luhn CheckDigit Validator&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/div&gt;.</Message>
+          <StackTrace>   at Hl7.Fhir.Rest.BaseFhirClient.extractResourceFromHttpResponse[TResource](IEnumerable`1 expect, HttpResponseMessage responseMessage, HttpRequestMessage msg, EntryComponent entryComponent, Boolean useBinaryProtocol)&#xD;
+   at Hl7.Fhir.Rest.BaseFhirClient.executeAsync[TResource](Bundle tx, IEnumerable`1 expect, Nullable`1 ct)&#xD;
+   at OpenMrs.Fhir.Client.OpenMrsFhirClient.CreatePatientAsync(Patient p) in C:\Dev\Exp\Claude-CLI\fhir-research\dotnet-sample\OpenMrs.Fhir.Client\OpenMrsFhirClient.cs:line 52&#xD;
+   at OpenMrs.Fhir.Tests.PatientCrudTests.ReadPatientById_ReturnsExpectedFields() in C:\Dev\Exp\Claude-CLI\fhir-research\dotnet-sample\OpenMrs.Fhir.Tests\PatientCrudTests.cs:line 34&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="ba623919-b79c-4cb6-a70b-8a1ca6cf7045" testId="c6bb6540-c99d-29f4-2a8f-91c35afc78a4" testName="OpenMrs.Fhir.Tests.UnitTest1.Test1" computerName="BISTECNB146" duration="00:00:00.0014200" startTime="2025-10-24T11:18:53.3863256+05:30" endTime="2025-10-24T11:18:53.3863409+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ba623919-b79c-4cb6-a70b-8a1ca6cf7045" />
+    <UnitTestResult executionId="83bb0ab9-e726-42a5-be31-b9bc910eb549" testId="f1a6fc45-69ab-31a8-c105-18170517ea7a" testName="OpenMrs.Fhir.Tests.PatientCrudTests.UpdatePatient_ChangesPersist" computerName="BISTECNB146" duration="00:00:00.0969864" startTime="2025-10-24T11:18:54.3002302+05:30" endTime="2025-10-24T11:18:54.3002307+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="83bb0ab9-e726-42a5-be31-b9bc910eb549">
+      <Output>
+        <ErrorInfo>
+          <Message>Hl7.Fhir.Rest.FhirOperationException : Operation was unsuccessful because of a client error (UnprocessableEntity). OperationOutcome: &lt;div xmlns="http://www.w3.org/1999/xhtml"&gt;&lt;h1&gt;Operation Outcome&lt;/h1&gt;&lt;table border="0"&gt;&lt;tr&gt;&lt;td style="font-weight: bold;"&gt;ERROR&lt;/td&gt;&lt;td&gt;[]&lt;/td&gt;&lt;td&gt;&lt;pre&gt;'Patient#null' failed to validate with reason: Identifier 17612849348301 is not appropriate for validation scheme Luhn CheckDigit Validator&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/div&gt;.</Message>
+          <StackTrace>   at Hl7.Fhir.Rest.BaseFhirClient.extractResourceFromHttpResponse[TResource](IEnumerable`1 expect, HttpResponseMessage responseMessage, HttpRequestMessage msg, EntryComponent entryComponent, Boolean useBinaryProtocol)&#xD;
+   at Hl7.Fhir.Rest.BaseFhirClient.executeAsync[TResource](Bundle tx, IEnumerable`1 expect, Nullable`1 ct)&#xD;
+   at OpenMrs.Fhir.Client.OpenMrsFhirClient.CreatePatientAsync(Patient p) in C:\Dev\Exp\Claude-CLI\fhir-research\dotnet-sample\OpenMrs.Fhir.Client\OpenMrsFhirClient.cs:line 52&#xD;
+   at OpenMrs.Fhir.Tests.PatientCrudTests.UpdatePatient_ChangesPersist() in C:\Dev\Exp\Claude-CLI\fhir-research\dotnet-sample\OpenMrs.Fhir.Tests\PatientCrudTests.cs:line 48&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="560fb5c0-d4ba-476a-b6a7-48e25dbbf8f8" testId="7521ac9b-95e8-d74c-0809-bd8b639baa3a" testName="OpenMrs.Fhir.Tests.PatientCrudTests.DeletePatient_RemovesResource" computerName="BISTECNB146" duration="00:00:00.0920178" startTime="2025-10-24T11:18:54.3835576+05:30" endTime="2025-10-24T11:18:54.3835578+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="560fb5c0-d4ba-476a-b6a7-48e25dbbf8f8">
+      <Output>
+        <ErrorInfo>
+          <Message>Hl7.Fhir.Rest.FhirOperationException : Operation was unsuccessful because of a client error (UnprocessableEntity). OperationOutcome: &lt;div xmlns="http://www.w3.org/1999/xhtml"&gt;&lt;h1&gt;Operation Outcome&lt;/h1&gt;&lt;table border="0"&gt;&lt;tr&gt;&lt;td style="font-weight: bold;"&gt;ERROR&lt;/td&gt;&lt;td&gt;[]&lt;/td&gt;&lt;td&gt;&lt;pre&gt;'Patient#null' failed to validate with reason: Identifier 17612849343961 is not appropriate for validation scheme Luhn CheckDigit Validator&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/div&gt;.</Message>
+          <StackTrace>   at Hl7.Fhir.Rest.BaseFhirClient.extractResourceFromHttpResponse[TResource](IEnumerable`1 expect, HttpResponseMessage responseMessage, HttpRequestMessage msg, EntryComponent entryComponent, Boolean useBinaryProtocol)&#xD;
+   at Hl7.Fhir.Rest.BaseFhirClient.executeAsync[TResource](Bundle tx, IEnumerable`1 expect, Nullable`1 ct)&#xD;
+   at OpenMrs.Fhir.Client.OpenMrsFhirClient.CreatePatientAsync(Patient p) in C:\Dev\Exp\Claude-CLI\fhir-research\dotnet-sample\OpenMrs.Fhir.Client\OpenMrsFhirClient.cs:line 52&#xD;
+   at OpenMrs.Fhir.Tests.PatientCrudTests.DeletePatient_RemovesResource() in C:\Dev\Exp\Claude-CLI\fhir-research\dotnet-sample\OpenMrs.Fhir.Tests\PatientCrudTests.cs:line 70&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="b88b3c0d-095e-4462-97fc-f4ee8b463441" testId="a9291706-2313-8ae4-2906-1092296a8800" testName="OpenMrs.Fhir.Tests.PatientCrudTests.CreatePatient_ReturnsResourceWithId" computerName="BISTECNB146" duration="00:00:00.1087324" startTime="2025-10-24T11:18:54.4929532+05:30" endTime="2025-10-24T11:18:54.4929534+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="b88b3c0d-095e-4462-97fc-f4ee8b463441">
+      <Output>
+        <ErrorInfo>
+          <Message>Hl7.Fhir.Rest.FhirOperationException : Operation was unsuccessful because of a client error (UnprocessableEntity). OperationOutcome: &lt;div xmlns="http://www.w3.org/1999/xhtml"&gt;&lt;h1&gt;Operation Outcome&lt;/h1&gt;&lt;table border="0"&gt;&lt;tr&gt;&lt;td style="font-weight: bold;"&gt;ERROR&lt;/td&gt;&lt;td&gt;[]&lt;/td&gt;&lt;td&gt;&lt;pre&gt;'Patient#null' failed to validate with reason: Identifier 17612849344221 is not appropriate for validation scheme Luhn CheckDigit Validator&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/div&gt;.</Message>
+          <StackTrace>   at Hl7.Fhir.Rest.BaseFhirClient.extractResourceFromHttpResponse[TResource](IEnumerable`1 expect, HttpResponseMessage responseMessage, HttpRequestMessage msg, EntryComponent entryComponent, Boolean useBinaryProtocol)&#xD;
+   at Hl7.Fhir.Rest.BaseFhirClient.executeAsync[TResource](Bundle tx, IEnumerable`1 expect, Nullable`1 ct)&#xD;
+   at OpenMrs.Fhir.Client.OpenMrsFhirClient.CreatePatientAsync(Patient p) in C:\Dev\Exp\Claude-CLI\fhir-research\dotnet-sample\OpenMrs.Fhir.Client\OpenMrsFhirClient.cs:line 52&#xD;
+   at OpenMrs.Fhir.Tests.PatientCrudTests.CreatePatient_ReturnsResourceWithId() in C:\Dev\Exp\Claude-CLI\fhir-research\dotnet-sample\OpenMrs.Fhir.Tests\PatientCrudTests.cs:line 22&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="OpenMrs.Fhir.Tests.PatientCrudTests.ReadPatientById_ReturnsExpectedFields" storage="c:\dev\exp\claude-cli\fhir-research\dotnet-sample\openmrs.fhir.tests\bin\debug\net8.0\openmrs.fhir.tests.dll" id="6f116ac8-c46a-bd32-bd62-b434d8175c3d">
+      <Execution id="e695aae6-0394-41eb-a2c7-37a47512c165" />
+      <TestMethod codeBase="C:\Dev\Exp\Claude-CLI\fhir-research\dotnet-sample\OpenMrs.Fhir.Tests\bin\Debug\net8.0\OpenMrs.Fhir.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="OpenMrs.Fhir.Tests.PatientCrudTests" name="ReadPatientById_ReturnsExpectedFields" />
+    </UnitTest>
+    <UnitTest name="OpenMrs.Fhir.Tests.PatientCrudTests.UpdatePatient_ChangesPersist" storage="c:\dev\exp\claude-cli\fhir-research\dotnet-sample\openmrs.fhir.tests\bin\debug\net8.0\openmrs.fhir.tests.dll" id="f1a6fc45-69ab-31a8-c105-18170517ea7a">
+      <Execution id="83bb0ab9-e726-42a5-be31-b9bc910eb549" />
+      <TestMethod codeBase="C:\Dev\Exp\Claude-CLI\fhir-research\dotnet-sample\OpenMrs.Fhir.Tests\bin\Debug\net8.0\OpenMrs.Fhir.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="OpenMrs.Fhir.Tests.PatientCrudTests" name="UpdatePatient_ChangesPersist" />
+    </UnitTest>
+    <UnitTest name="OpenMrs.Fhir.Tests.PatientCrudTests.DeletePatient_RemovesResource" storage="c:\dev\exp\claude-cli\fhir-research\dotnet-sample\openmrs.fhir.tests\bin\debug\net8.0\openmrs.fhir.tests.dll" id="7521ac9b-95e8-d74c-0809-bd8b639baa3a">
+      <Execution id="560fb5c0-d4ba-476a-b6a7-48e25dbbf8f8" />
+      <TestMethod codeBase="C:\Dev\Exp\Claude-CLI\fhir-research\dotnet-sample\OpenMrs.Fhir.Tests\bin\Debug\net8.0\OpenMrs.Fhir.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="OpenMrs.Fhir.Tests.PatientCrudTests" name="DeletePatient_RemovesResource" />
+    </UnitTest>
+    <UnitTest name="OpenMrs.Fhir.Tests.UnitTest1.Test1" storage="c:\dev\exp\claude-cli\fhir-research\dotnet-sample\openmrs.fhir.tests\bin\debug\net8.0\openmrs.fhir.tests.dll" id="c6bb6540-c99d-29f4-2a8f-91c35afc78a4">
+      <Execution id="ba623919-b79c-4cb6-a70b-8a1ca6cf7045" />
+      <TestMethod codeBase="C:\Dev\Exp\Claude-CLI\fhir-research\dotnet-sample\OpenMrs.Fhir.Tests\bin\Debug\net8.0\OpenMrs.Fhir.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="OpenMrs.Fhir.Tests.UnitTest1" name="Test1" />
+    </UnitTest>
+    <UnitTest name="OpenMrs.Fhir.Tests.PatientCrudTests.CreatePatient_ReturnsResourceWithId" storage="c:\dev\exp\claude-cli\fhir-research\dotnet-sample\openmrs.fhir.tests\bin\debug\net8.0\openmrs.fhir.tests.dll" id="a9291706-2313-8ae4-2906-1092296a8800">
+      <Execution id="b88b3c0d-095e-4462-97fc-f4ee8b463441" />
+      <TestMethod codeBase="C:\Dev\Exp\Claude-CLI\fhir-research\dotnet-sample\OpenMrs.Fhir.Tests\bin\Debug\net8.0\OpenMrs.Fhir.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="OpenMrs.Fhir.Tests.PatientCrudTests" name="CreatePatient_ReturnsResourceWithId" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="6f116ac8-c46a-bd32-bd62-b434d8175c3d" executionId="e695aae6-0394-41eb-a2c7-37a47512c165" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="c6bb6540-c99d-29f4-2a8f-91c35afc78a4" executionId="ba623919-b79c-4cb6-a70b-8a1ca6cf7045" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f1a6fc45-69ab-31a8-c105-18170517ea7a" executionId="83bb0ab9-e726-42a5-be31-b9bc910eb549" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="7521ac9b-95e8-d74c-0809-bd8b639baa3a" executionId="560fb5c0-d4ba-476a-b6a7-48e25dbbf8f8" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="a9291706-2313-8ae4-2906-1092296a8800" executionId="b88b3c0d-095e-4462-97fc-f4ee8b463441" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="5" executed="5" passed="1" failed="4" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v2.5.3.1+6b60a9e56a (64-bit .NET 8.0.21)&#xD;
+[xUnit.net 00:00:00.09]   Discovering: OpenMrs.Fhir.Tests&#xD;
+[xUnit.net 00:00:00.11]   Discovered:  OpenMrs.Fhir.Tests&#xD;
+[xUnit.net 00:00:00.12]   Starting:    OpenMrs.Fhir.Tests&#xD;
+[xUnit.net 00:00:00.96]       Hl7.Fhir.Rest.FhirOperationException : Operation was unsuccessful because of a client error (UnprocessableEntity). OperationOutcome: &lt;div xmlns="http://www.w3.org/1999/xhtml"&gt;&lt;h1&gt;Operation Outcome&lt;/h1&gt;&lt;table border="0"&gt;&lt;tr&gt;&lt;td style="font-weight: bold;"&gt;ERROR&lt;/td&gt;&lt;td&gt;[]&lt;/td&gt;&lt;td&gt;&lt;pre&gt;'Patient#null' failed to validate with reason: Identifier 17612849343854 is not appropriate for validation scheme Luhn CheckDigit Validator&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/div&gt;.&#xD;
+[xUnit.net 00:00:00.96]       Stack Trace:&#xD;
+[xUnit.net 00:00:00.96]            at Hl7.Fhir.Rest.BaseFhirClient.extractResourceFromHttpResponse[TResource](IEnumerable`1 expect, HttpResponseMessage responseMessage, HttpRequestMessage msg, EntryComponent entryComponent, Boolean useBinaryProtocol)&#xD;
+[xUnit.net 00:00:00.96]            at Hl7.Fhir.Rest.BaseFhirClient.executeAsync[TResource](Bundle tx, IEnumerable`1 expect, Nullable`1 ct)&#xD;
+[xUnit.net 00:00:00.96]         C:\Dev\Exp\Claude-CLI\fhir-research\dotnet-sample\OpenMrs.Fhir.Client\OpenMrsFhirClient.cs(52,0): at OpenMrs.Fhir.Client.OpenMrsFhirClient.CreatePatientAsync(Patient p)&#xD;
+[xUnit.net 00:00:00.96]         C:\Dev\Exp\Claude-CLI\fhir-research\dotnet-sample\OpenMrs.Fhir.Tests\PatientCrudTests.cs(34,0): at OpenMrs.Fhir.Tests.PatientCrudTests.ReadPatientById_ReturnsExpectedFields()&#xD;
+[xUnit.net 00:00:00.96]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:01.06]       Hl7.Fhir.Rest.FhirOperationException : Operation was unsuccessful because of a client error (UnprocessableEntity). OperationOutcome: &lt;div xmlns="http://www.w3.org/1999/xhtml"&gt;&lt;h1&gt;Operation Outcome&lt;/h1&gt;&lt;table border="0"&gt;&lt;tr&gt;&lt;td style="font-weight: bold;"&gt;ERROR&lt;/td&gt;&lt;td&gt;[]&lt;/td&gt;&lt;td&gt;&lt;pre&gt;'Patient#null' failed to validate with reason: Identifier 17612849348301 is not appropriate for validation scheme Luhn CheckDigit Validator&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/div&gt;.&#xD;
+[xUnit.net 00:00:01.06]       Stack Trace:&#xD;
+[xUnit.net 00:00:01.06]            at Hl7.Fhir.Rest.BaseFhirClient.extractResourceFromHttpResponse[TResource](IEnumerable`1 expect, HttpResponseMessage responseMessage, HttpRequestMessage msg, EntryComponent entryComponent, Boolean useBinaryProtocol)&#xD;
+[xUnit.net 00:00:01.06]            at Hl7.Fhir.Rest.BaseFhirClient.executeAsync[TResource](Bundle tx, IEnumerable`1 expect, Nullable`1 ct)&#xD;
+[xUnit.net 00:00:01.06]         C:\Dev\Exp\Claude-CLI\fhir-research\dotnet-sample\OpenMrs.Fhir.Client\OpenMrsFhirClient.cs(52,0): at OpenMrs.Fhir.Client.OpenMrsFhirClient.CreatePatientAsync(Patient p)&#xD;
+[xUnit.net 00:00:01.07]         C:\Dev\Exp\Claude-CLI\fhir-research\dotnet-sample\OpenMrs.Fhir.Tests\PatientCrudTests.cs(48,0): at OpenMrs.Fhir.Tests.PatientCrudTests.UpdatePatient_ChangesPersist()&#xD;
+[xUnit.net 00:00:01.07]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:01.15]       Hl7.Fhir.Rest.FhirOperationException : Operation was unsuccessful because of a client error (UnprocessableEntity). OperationOutcome: &lt;div xmlns="http://www.w3.org/1999/xhtml"&gt;&lt;h1&gt;Operation Outcome&lt;/h1&gt;&lt;table border="0"&gt;&lt;tr&gt;&lt;td style="font-weight: bold;"&gt;ERROR&lt;/td&gt;&lt;td&gt;[]&lt;/td&gt;&lt;td&gt;&lt;pre&gt;'Patient#null' failed to validate with reason: Identifier 17612849343961 is not appropriate for validation scheme Luhn CheckDigit Validator&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/div&gt;.&#xD;
+[xUnit.net 00:00:01.15]       Stack Trace:&#xD;
+[xUnit.net 00:00:01.15]            at Hl7.Fhir.Rest.BaseFhirClient.extractResourceFromHttpResponse[TResource](IEnumerable`1 expect, HttpResponseMessage responseMessage, HttpRequestMessage msg, EntryComponent entryComponent, Boolean useBinaryProtocol)&#xD;
+[xUnit.net 00:00:01.15]            at Hl7.Fhir.Rest.BaseFhirClient.executeAsync[TResource](Bundle tx, IEnumerable`1 expect, Nullable`1 ct)&#xD;
+[xUnit.net 00:00:01.15]         C:\Dev\Exp\Claude-CLI\fhir-research\dotnet-sample\OpenMrs.Fhir.Client\OpenMrsFhirClient.cs(52,0): at OpenMrs.Fhir.Client.OpenMrsFhirClient.CreatePatientAsync(Patient p)&#xD;
+[xUnit.net 00:00:01.15]         C:\Dev\Exp\Claude-CLI\fhir-research\dotnet-sample\OpenMrs.Fhir.Tests\PatientCrudTests.cs(70,0): at OpenMrs.Fhir.Tests.PatientCrudTests.DeletePatient_RemovesResource()&#xD;
+[xUnit.net 00:00:01.15]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:01.26]       Hl7.Fhir.Rest.FhirOperationException : Operation was unsuccessful because of a client error (UnprocessableEntity). OperationOutcome: &lt;div xmlns="http://www.w3.org/1999/xhtml"&gt;&lt;h1&gt;Operation Outcome&lt;/h1&gt;&lt;table border="0"&gt;&lt;tr&gt;&lt;td style="font-weight: bold;"&gt;ERROR&lt;/td&gt;&lt;td&gt;[]&lt;/td&gt;&lt;td&gt;&lt;pre&gt;'Patient#null' failed to validate with reason: Identifier 17612849344221 is not appropriate for validation scheme Luhn CheckDigit Validator&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/div&gt;.&#xD;
+[xUnit.net 00:00:01.26]       Stack Trace:&#xD;
+[xUnit.net 00:00:01.26]            at Hl7.Fhir.Rest.BaseFhirClient.extractResourceFromHttpResponse[TResource](IEnumerable`1 expect, HttpResponseMessage responseMessage, HttpRequestMessage msg, EntryComponent entryComponent, Boolean useBinaryProtocol)&#xD;
+[xUnit.net 00:00:01.26]            at Hl7.Fhir.Rest.BaseFhirClient.executeAsync[TResource](Bundle tx, IEnumerable`1 expect, Nullable`1 ct)&#xD;
+[xUnit.net 00:00:01.26]         C:\Dev\Exp\Claude-CLI\fhir-research\dotnet-sample\OpenMrs.Fhir.Client\OpenMrsFhirClient.cs(52,0): at OpenMrs.Fhir.Client.OpenMrsFhirClient.CreatePatientAsync(Patient p)&#xD;
+[xUnit.net 00:00:01.26]         C:\Dev\Exp\Claude-CLI\fhir-research\dotnet-sample\OpenMrs.Fhir.Tests\PatientCrudTests.cs(22,0): at OpenMrs.Fhir.Tests.PatientCrudTests.CreatePatient_ReturnsResourceWithId()&#xD;
+[xUnit.net 00:00:01.26]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:01.26]   Finished:    OpenMrs.Fhir.Tests&#xD;
+</StdOut>
+    </Output>
+    <RunInfos>
+      <RunInfo computerName="BISTECNB146" outcome="Error" timestamp="2025-10-24T11:18:54.1945444+05:30">
+        <Text>[xUnit.net 00:00:00.96]     OpenMrs.Fhir.Tests.PatientCrudTests.ReadPatientById_ReturnsExpectedFields [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="BISTECNB146" outcome="Error" timestamp="2025-10-24T11:18:54.2909359+05:30">
+        <Text>[xUnit.net 00:00:01.06]     OpenMrs.Fhir.Tests.PatientCrudTests.UpdatePatient_ChangesPersist [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="BISTECNB146" outcome="Error" timestamp="2025-10-24T11:18:54.3835746+05:30">
+        <Text>[xUnit.net 00:00:01.15]     OpenMrs.Fhir.Tests.PatientCrudTests.DeletePatient_RemovesResource [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="BISTECNB146" outcome="Error" timestamp="2025-10-24T11:18:54.4929413+05:30">
+        <Text>[xUnit.net 00:00:01.26]     OpenMrs.Fhir.Tests.PatientCrudTests.CreatePatient_ReturnsResourceWithId [FAIL]</Text>
+      </RunInfo>
+    </RunInfos>
+  </ResultSummary>
+</TestRun>
