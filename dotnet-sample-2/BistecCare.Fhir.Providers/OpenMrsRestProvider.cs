@@ -114,7 +114,19 @@ namespace BistecCare.Integration.Fhir.Providers
 
         public async Task<Patient> CreatePatientAsync(BistecCare.Integration.Fhir.PatientDto patientData)
         {
-            string openMrsId = GenerateOpenMrsId(patientData.Identifier);
+            string openMrsId;
+            if (!string.IsNullOrEmpty(patientData.Identifier))
+            {
+                openMrsId = GenerateOpenMrsId(patientData.Identifier);
+            }
+            else if (_config.UseIdGenApi && !string.IsNullOrEmpty(_config.IdentifierSourceUuid))
+            {
+                openMrsId = await GenerateOpenMrsIdViaApiAsync(_config.IdentifierSourceUuid);
+            }
+            else
+            {
+                openMrsId = GenerateOpenMrsId();
+            }
 
             var payload = new
             {
@@ -164,7 +176,7 @@ namespace BistecCare.Integration.Fhir.Providers
             var root = doc.RootElement;
             var uuid = root.TryGetProperty("uuid", out var uuidProp) ? uuidProp.GetString() : null;
             if (string.IsNullOrEmpty(uuid))
-                throw new BistecCare.Integration.Fhir.FhirProviderException("Invalid REST response when creating patient");
+                 throw new BistecCare.Integration.Fhir.FhirProviderException("Invalid REST response when creating patient");
 
             return await GetPatientAsync(uuid);
         }
@@ -324,6 +336,46 @@ namespace BistecCare.Integration.Fhir.Providers
             return $"{baseId}{checkDigit}";
         }
 
+        private async Task<string> GenerateOpenMrsIdViaApiAsync(string identifierSourceUuid)
+        {
+            var url = $"{_baseUrl}/ws/rest/v1/idgen/identifiersource/{identifierSourceUuid}/identifier";
+            using var emptyJson = new StringContent("{}", System.Text.Encoding.UTF8, "application/json");
+            var response = await _httpClient.PostAsync(url, emptyJson);
+            if (!response.IsSuccessStatusCode)
+            {
+                var error = await response.Content.ReadAsStringAsync();
+                throw new BistecCare.Integration.Fhir.FhirProviderException($"Failed to generate identifier via IdGen API: {error}");
+            }
+
+            var payload = await response.Content.ReadAsStringAsync();
+            if (string.IsNullOrWhiteSpace(payload))
+                throw new BistecCare.Integration.Fhir.FhirProviderException("IdGen API returned empty response");
+
+            try
+            {
+                using var doc = JsonDocument.Parse(payload);
+                var root = doc.RootElement;
+                if (root.TryGetProperty("identifier", out var identifierProp))
+                {
+                    var id = identifierProp.GetString();
+                    if (!string.IsNullOrWhiteSpace(id)) return id;
+                }
+                if (root.TryGetProperty("identifiers", out var identifiersProp) && identifiersProp.ValueKind == JsonValueKind.Array && identifiersProp.GetArrayLength() > 0)
+                {
+                    var first = identifiersProp[0].GetString();
+                    if (!string.IsNullOrWhiteSpace(first)) return first;
+                }
+            }
+            catch
+            {
+                // If not JSON, may be plain text identifier
+                var text = payload.Trim();
+                if (!string.IsNullOrWhiteSpace(text)) return text;
+            }
+
+            throw new BistecCare.Integration.Fhir.FhirProviderException("Unable to parse identifier from IdGen API response");
+        }
+
         private char CalculateCheckDigit(string idWithoutCheckdigit)
         {
             const string BASE_CHARS = "0123456789ACDEFGHJKLMNPRTUVWXY";
@@ -416,6 +468,8 @@ namespace BistecCare.Integration.Fhir.Providers
         public string Password { get; set; }
         public string IdentifierTypeUuid { get; set; } = "05a29f94-c0ed-11e2-94be-8c13b969e334";
         public string LocationUuid { get; set; } = "58c57d25-8d39-41ab-8422-108a0c277d98";
+        public bool UseIdGenApi { get; set; } = false;
+        public string IdentifierSourceUuid { get; set; }
     }
 
     public class OpenMrsRestPatient
@@ -459,50 +513,3 @@ namespace BistecCare.Integration.Fhir.Providers
         public int? MaxLength { get; set; }
     }
 }
-
-/* private Patient MapRestPatientToFhir(JsonElement root)
-{
-    var uuid = root.TryGetProperty("uuid", out var uuidProp) ? uuidProp.GetString() : null;
-    JsonElement person = root.TryGetProperty("person", out var personProp) ? personProp : default;
-
-    string given = null;
-    string family = null;
-    if (person.ValueKind != JsonValueKind.Undefined && person.TryGetProperty("names", out var names) && names.ValueKind == JsonValueKind.Array && names.GetArrayLength() > 0)
-    {
-        var name0 = names[0];
-        if (name0.TryGetProperty("givenName", out var gn)) given = gn.GetString();
-        if (name0.TryGetProperty("familyName", out var fn)) family = fn.GetString();
-    }
-
-    string gender = null;
-    if (person.ValueKind != JsonValueKind.Undefined && person.TryGetProperty("gender", out var g))
-        gender = g.GetString();
-
-    string birthdate = null;
-    if (person.ValueKind != JsonValueKind.Undefined && person.TryGetProperty("birthdate", out var bd))
-        birthdate = bd.GetString();
-
-    string identifierValue = null;
-    if (root.TryGetProperty("identifiers", out var ids) && ids.ValueKind == JsonValueKind.Array && ids.GetArrayLength() > 0)
-    {
-        var id0 = ids[0];
-        if (id0.TryGetProperty("identifier", out var idVal)) identifierValue = idVal.GetString();
-    }
-
-    var patient = new Patient { Id = uuid };
-    if (!string.IsNullOrEmpty(family) || !string.IsNullOrEmpty(given))
-    {
-        var humanName = new HumanName { Family = family };
-        if (!string.IsNullOrEmpty(given)) humanName.Given = new[] { given };
-        patient.Name = new System.Collections.Generic.List<HumanName> { humanName };
-    }
-    if (!string.IsNullOrEmpty(identifierValue))
-    {
-        patient.Identifier = new System.Collections.Generic.List<Identifier> { new Identifier("http://openmrs.org/id", identifierValue) };
-    }
-    patient.Gender = gender?.ToUpper() == "M" ? AdministrativeGender.Male :
-                     gender?.ToUpper() == "F" ? AdministrativeGender.Female : AdministrativeGender.Unknown;
-    if (!string.IsNullOrEmpty(birthdate)) patient.BirthDate = birthdate;
-
-    return patient;
-} */

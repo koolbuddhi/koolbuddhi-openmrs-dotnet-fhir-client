@@ -22,7 +22,14 @@ namespace BistecCare.Integration.Fhir.Providers
                     var baseUrl = Environment.GetEnvironmentVariable("OPENMRS_BASE_URL") ?? "http://localhost:8080/openmrs";
                     var username = Environment.GetEnvironmentVariable("OPENMRS_USERNAME") ?? "admin";
                     var password = Environment.GetEnvironmentVariable("OPENMRS_PASSWORD") ?? "Admin123";
-                    var config = new OpenMrsConfig { Username = username, Password = password };
+                    var config = new OpenMrsConfig {
+                        Username = username,
+                        Password = password,
+                        IdentifierTypeUuid = Environment.GetEnvironmentVariable("OPENMRS_IDENTIFIER_TYPE_UUID") ?? "05a29f94-c0ed-11e2-94be-8c13b969e334",
+                        LocationUuid = Environment.GetEnvironmentVariable("OPENMRS_LOCATION_UUID") ?? "58c57d25-8d39-41ab-8422-108a0c277d98",
+                        IdentifierSourceUuid = Environment.GetEnvironmentVariable("OPENMRS_IDENTIFIER_SOURCE_UUID"),
+                        UseIdGenApi = (Environment.GetEnvironmentVariable("OPENMRS_USE_IDGEN_API") ?? "false").Equals("true", StringComparison.OrdinalIgnoreCase)
+                    };
                     return new OpenMrsRestProvider(baseUrl, config);
                 default:
                     throw new NotSupportedException($"Provider type {providerType} not supported in factory.");
@@ -42,7 +49,14 @@ namespace BistecCare.Integration.Fhir.Providers
                 case FhirProviderType.OpenMrsRest:
                     var username = profile.Authentication?.Username ?? Environment.GetEnvironmentVariable("OPENMRS_USERNAME") ?? "admin";
                     var password = profile.Authentication?.Password ?? Environment.GetEnvironmentVariable("OPENMRS_PASSWORD") ?? "Admin123";
-                    var config = new OpenMrsConfig { Username = username, Password = password };
+                    var config = new OpenMrsConfig {
+                        Username = username,
+                        Password = password,
+                        IdentifierTypeUuid = Environment.GetEnvironmentVariable("OPENMRS_IDENTIFIER_TYPE_UUID") ?? "05a29f94-c0ed-11e2-94be-8c13b969e334",
+                        LocationUuid = Environment.GetEnvironmentVariable("OPENMRS_LOCATION_UUID") ?? "58c57d25-8d39-41ab-8422-108a0c277d98",
+                        IdentifierSourceUuid = Environment.GetEnvironmentVariable("OPENMRS_IDENTIFIER_SOURCE_UUID"),
+                        UseIdGenApi = (Environment.GetEnvironmentVariable("OPENMRS_USE_IDGEN_API") ?? "false").Equals("true", StringComparison.OrdinalIgnoreCase)
+                    };
                     return new OpenMrsRestProvider(profile.BaseUrl, config);
                 default:
                     throw new NotSupportedException($"Profile type {profile.Type} not supported in factory.");

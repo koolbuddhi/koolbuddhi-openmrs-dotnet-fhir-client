@@ -8,3 +8,37 @@ wheels/
 
 # Virtual environments
 .venv
+venv/
+
+# Environment files
+.env
+.env.*
+
+# Logs
+*.log
+
+# OS-specific cruft
+.DS_Store
+Thumbs.db
+ehthumbs.db
+
+# .NET / Visual Studio artifacts
+**/bin/
+**/obj/
+# Visual Studio working folder
+.vs/
+
+# Test results and coverage
+**/TestResults/
+coverage/
+.coverage
+coverage.xml
+
+# User-specific IDE settings
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# NuGet packages
+*.nupkg
