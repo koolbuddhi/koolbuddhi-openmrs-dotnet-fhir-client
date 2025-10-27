@@ -48,6 +48,7 @@ namespace BistecCare.Fhir.Tests
             await Task.Delay(1200);
 
             var created = await provider.CreatePatientAsync(dto);
+            Console.WriteLine(created.ToString());
             created.Should().NotBeNull();
             created.Name.Should().NotBeNullOrEmpty();
             created.Identifier.Should().NotBeNullOrEmpty();

@@ -1,19 +1,7 @@
 {
   "permissions": {
     "allow": [
-      "WebSearch",
-      "WebFetch(domain:rest.openmrs.org)",
-      "WebFetch(domain:wiki.openmrs.org)",
-      "WebFetch(domain:openmrs.atlassian.net)",
-      "WebFetch(domain:gist.github.com)",
-      "WebFetch(domain:talk.openmrs.org)",
-      "WebFetch(domain:fhir.openmrs.org)",
-      "Bash(uv run:*)",
-      "Bash(uv init:*)",
-      "Bash(uv add:*)",
-      "mcp__playwright__browser_navigate",
-      "mcp__playwright__browser_wait_for",
-      "WebFetch(domain:github.com)"
+      "Bash(move:*)"
     ],
     "deny": [],
     "ask": []
